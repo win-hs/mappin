@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW" data-fb-title-zh="Mappin：照片地圖標記工具" data-fb-title-en="Mappin: Photo Map Marker"
+      data-fb-desc-zh="Mappin 線上照片地圖標記工具，依 EXIF 座標把照片標在地圖上，沒座標的照片可手動補上，並無損寫回 JPG。純網頁工具，免安裝，照片不上傳。"
+      data-fb-desc-en="Mappin plots your photos on a map from their EXIF coordinates. Add missing locations by hand and write them back to the JPG losslessly. Runs in your browser — no install, photos never uploaded.">
 <head>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-47N93VC0CC"></script>
@@ -19,52 +21,87 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://win-hs.github.io/mappin/">
 <meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name" content="Field-Box 野外調查工具箱">
+<meta property="og:image" content="https://win-hs.github.io/mappin/logo.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Mappin：照片地圖標記工具">
+<meta name="twitter:description" content="依 EXIF 座標把照片標在地圖上，可手動補座標並無損寫回 JPG。">
+<meta name="twitter:image" content="https://win-hs.github.io/mappin/logo.png">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131314">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Mappin：照片地圖標記工具",
+  "alternateName": "Mappin: Photo Map Marker",
+  "url": "https://win-hs.github.io/mappin/",
+  "description": "Mappin 線上照片地圖標記工具，依 EXIF 座標把照片標在地圖上，沒座標的照片可手動補上，並無損寫回 JPG。純網頁工具，免安裝，照片不上傳。",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": ["zh-TW", "en"],
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
+  "featureList": [
+    "依 EXIF GPS 座標把照片標在地圖上",
+    "無座標照片可點地圖或拖放手動補座標",
+    "座標無損寫回 JPG（只改 EXIF）",
+    "編輯檔名、拍攝時間、經緯度與海拔",
+    "打包下載 ZIP 與匯出 CSV",
+    "照片只在瀏覽器本機處理，不上傳"
+  ],
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Field-Box 野外調查工具箱",
+    "url": "https://win-hs.github.io/portfolio/field-box/"
+  }
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<!-- Field-Box shared UI: theme (sun|moon pill) + 中文/EN, remembered across all tools.
+     ?v=2 cache-busts GitHub Pages/browser caches; bump when shared assets change. -->
+<script src="https://win-hs.github.io/portfolio/assets/js/field-box-ui.js?v=2"></script>
+<link rel="stylesheet" href="https://win-hs.github.io/portfolio/assets/css/field-box-ui.css?v=2">
 <style>
-  /* Google Material Design tokens */
-  :root { --md-primary:#1a73e8; --md-primary-hover:#1765cc; --md-primary-container:#e8f0fe;
-          --md-outline:#dadce0; --md-on-surface:#202124; --md-on-surface-var:#5f6368;
-          --md-surface-1:#f8f9fa; --md-error:#d93025; --md-warn:#e37400;
-          --md-shadow-1:0 1px 2px 0 rgba(60,64,67,.30), 0 1px 3px 1px rgba(60,64,67,.15);
-          --md-shadow-2:0 1px 2px 0 rgba(60,64,67,.30), 0 2px 6px 2px rgba(60,64,67,.15);
-          --bd:#dadce0; --bd2:#dadce0; --muted:#5f6368; --hint:#80868b; --info:#1a73e8; --infobg:#e8f0fe;
-          --warn:#e37400; --warnbg:#fef7e0; --danger:#d93025; --dangerbg:#fce8e6; --ok:#188038;
-          --ink:#202124; --accent:#1a73e8; --radius:8px;
-          --font-sans:Roboto,"Noto Sans TC",Arial,sans-serif; --font-mono:"Roboto Mono",monospace; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:var(--font-sans); color:var(--ink); background:var(--md-surface-1); }
-  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-  .app-bar { display:flex; align-items:center; justify-content:space-between; gap:16px; height:64px; padding:0 16px 0 24px; background:#fff; border-bottom:1px solid var(--md-outline); position:sticky; top:0; z-index:20; }
-  .app-bar-brand { display:flex; align-items:center; gap:12px; min-width:0; }
-  .app-bar-logo { width:32px; height:32px; object-fit:contain; flex:none; }
-  .app-bar-title { font-size:20px; font-weight:700; margin:0; color:var(--md-on-surface); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .app-bar-actions { display:flex; align-items:center; gap:4px; }
-  .md-btn { display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 12px; border:none; border-radius:18px; background:transparent; color:var(--md-primary); font-family:inherit; font-size:14px; font-weight:500; letter-spacing:.0107142857em; text-decoration:none; white-space:nowrap; cursor:pointer; transition:background-color .15s ease; }
-  .md-btn:hover { background:rgba(26,115,232,.08); }
-  .md-btn:active { background:rgba(26,115,232,.16); }
-  .md-btn svg { width:18px; height:18px; fill:currentColor; flex:none; }
-  .visit-chip { display:inline-flex; align-items:center; gap:8px; height:32px; padding:0 14px; border:1px solid var(--md-outline); border-radius:16px; background:#fff; color:var(--md-on-surface-var); font-size:12px; white-space:nowrap; }
-  .visit-chip b { font-family:var(--font-mono); font-weight:500; font-variant-numeric:tabular-nums; color:var(--md-on-surface); }
+  /* Mappin — app-specific styles only. Tokens, app bar, buttons, visit chip,
+     theme + language controls come from the shared Field-Box UI
+     (portfolio/assets/css/field-box-ui.css). Use its variables here; never
+     hard-code colours, or dark mode breaks. Remaining hex values are
+     semantic: status colours (--warn/--ok), and map/photo overlays that sit
+     on tiles or photos and must stay light in both themes (pin frame #fff,
+     selected-pin ring #EFA01E, fit button, lightbox hint, Leaflet text). */
+  :root { --bd:var(--line); --bd2:var(--line); --hint:var(--muted);
+          --info:var(--accent); --infobg:var(--accent-container);
+          --warn:#b06000; --warnbg:#fef7e0; --danger:var(--error);
+          --dangerbg:color-mix(in srgb, var(--error) 12%, var(--card));
+          --ok:#137333; --app-radius:8px; }
+  :root[data-fb-theme="dark"] { --warn:#fdd663; --warnbg:#3a2e12; --ok:#81c995; }
   .wrap { display:grid; grid-template-columns:260px 1fr; gap:10px; padding:10px; }
   .sidebar { display:flex; flex-direction:column; gap:10px; }
-  .drop { border:1px dashed var(--bd2); border-radius:var(--radius); padding:14px 10px; text-align:center; background:#fff; cursor:pointer; transition:background .15s ease; }
-  .drop:hover { background:var(--md-surface-1); }
+  .drop { border:1px dashed var(--bd2); border-radius:var(--app-radius); padding:14px 10px; text-align:center; background:var(--card); cursor:pointer; transition:background .15s ease; }
+  .drop:hover { background:var(--surface-2); }
   .drop.drag { background:var(--infobg); border-color:var(--info); }
   .drop .t { font-size:14px; margin-top:2px; }
   .drop small { color:var(--hint); }
   .selrow { display:flex; gap:6px; }
-  .selrow button { flex:1; padding:6px; font-size:12px; font-family:inherit; font-weight:500; border:1px solid var(--bd2); border-radius:16px; background:#fff; color:var(--md-primary); cursor:pointer; transition:background .15s; }
-  .selrow button:hover { background:rgba(26,115,232,.08); }
-  .list { background:#fff; border:1px solid var(--bd); border-radius:var(--radius); padding:6px; max-height:44vh; overflow:auto; }
+  .selrow button { flex:1; padding:6px; font-size:12px; font-family:inherit; font-weight:500; border:1px solid var(--bd2); border-radius:16px; background:var(--card); color:var(--accent); cursor:pointer; transition:background .15s; }
+  .selrow button:hover { background:var(--accent-container); }
+  .list { background:var(--card); border:1px solid var(--bd); border-radius:var(--app-radius); padding:6px; max-height:44vh; overflow:auto; }
   .row { display:flex; align-items:center; gap:7px; padding:5px 4px; border-radius:6px; }
   .row.nogps { background:var(--warnbg); }
   .row.active { outline:2px solid var(--info); }
   .row[draggable=true] { cursor:grab; }
+  .row input[type="checkbox"] { accent-color:var(--accent); flex:none; }
   .thumb { width:32px; height:32px; border-radius:4px; object-fit:cover; background:var(--infobg); flex:none; cursor:pointer; }
   .row .name { flex:1; min-width:0; font-size:12px; cursor:pointer; }
   .row .name b { font-weight:500; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -72,31 +109,31 @@
   .row .name span.w { color:var(--warn); }
   .x { cursor:pointer; color:var(--hint); border:none; background:none; font-size:16px; line-height:1; padding:2px; }
   .x:hover { color:var(--danger); }
-  .pinbtn { cursor:pointer; border:1px solid var(--bd2); background:#fff; border-radius:14px; font-size:13px; line-height:1; padding:5px 8px; flex:none; }
-  .pinbtn:hover { background:rgba(26,115,232,.08); border-color:var(--md-primary); }
-  /* An author-level display value beats the UA stylesheet's [hidden]{display:none},
-     so every element toggled via the hidden attribute needs this guard. */
-  [hidden] { display:none !important; }
-  #load-note { font-size:12px; line-height:1.5; padding:8px 10px; border-radius:var(--radius);
-               background:var(--warnbg); color:var(--warn); border:1px solid #f0d9a8; }
+  .pinbtn { cursor:pointer; border:1px solid var(--bd2); background:var(--card); border-radius:14px; font-size:13px; line-height:1; padding:5px 8px; flex:none; }
+  .pinbtn:hover { background:var(--accent-container); border-color:var(--accent); }
+  #load-note { font-size:12px; line-height:1.5; padding:8px 10px; border-radius:var(--app-radius);
+               background:var(--warnbg); color:var(--warn);
+               border:1px solid color-mix(in srgb, var(--warn) 45%, var(--card)); }
   /* place-on-tap banner, sits over the top of the map */
   .map-shell { position:relative; }
   #placing-bar { position:absolute; top:8px; left:8px; right:8px; z-index:900; display:flex; align-items:center; gap:10px;
-                 background:var(--md-primary); color:#fff; border-radius:var(--radius); padding:10px 12px;
+                 background:var(--accent); color:var(--accent-ink); border-radius:var(--app-radius); padding:10px 12px;
                  font-size:13px; box-shadow:var(--md-shadow-2); }
   #placing-text { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #placing-cancel { flex:none; border:1px solid rgba(255,255,255,.6); background:transparent; color:#fff;
+  #placing-cancel { flex:none; border:1px solid currentColor; background:transparent; color:inherit;
                     border-radius:14px; padding:5px 12px; font-family:inherit; font-size:12px; font-weight:500; cursor:pointer; }
-  #placing-cancel:hover { background:rgba(255,255,255,.15); }
-  button.btn { width:100%; height:36px; border:1px solid var(--bd2); border-radius:18px; background:#fff; color:var(--md-primary); cursor:pointer; font-family:inherit; font-size:13px; font-weight:500; transition:background .15s ease; }
-  button.btn:hover { background:rgba(26,115,232,.08); }
+  #placing-cancel:hover { background:color-mix(in srgb, currentColor 15%, transparent); }
+  button.btn { width:100%; height:36px; border:1px solid var(--bd2); border-radius:18px; background:var(--card); color:var(--accent); cursor:pointer; font-family:inherit; font-size:13px; font-weight:500; transition:background .15s ease; }
+  button.btn:hover { background:var(--accent-container); }
   button.btn.danger { color:var(--danger); border-color:var(--bd2); }
-  button.btn.danger:hover { background:rgba(217,48,37,.08); }
+  button.btn.danger:hover { background:var(--dangerbg); }
   button.btn:disabled { opacity:.5; cursor:default; }
-  #map { height:62vh; min-height:380px; border:1px solid var(--bd); border-radius:var(--radius); }
-  .fit-btn { background:#fff; border:2px solid rgba(0,0,0,.2); border-radius:5px; padding:5px 9px; font-size:12px; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.25); }
+  /* Map tiles/controls are NOT inverted in dark mode; only surrounding UI is. */
+  #map { height:62vh; min-height:380px; border:1px solid var(--bd); border-radius:var(--app-radius); }
+  .leaflet-container { color:#202124; }
+  .fit-btn { background:#fff; color:#202124; border:2px solid rgba(0,0,0,.2); border-radius:5px; padding:5px 9px; font-size:12px; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.25); }
   .fit-btn:hover { background:#f0efe9; }
-  /* pin */
+  /* pin (photo overlay on tiles: frame stays white in both themes) */
   .pin { position:relative; width:54px; height:64px; }
   .pin-img { position:absolute; top:0; left:3px; width:48px; height:48px; border-radius:8px; border:3px solid #fff; box-shadow:0 1px 5px rgba(0,0,0,.4); object-fit:cover; background:#fff; cursor:pointer; }
   .pin-tip { position:absolute; top:45px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:7px solid transparent; border-right:7px solid transparent; border-top:13px solid #fff; filter:drop-shadow(0 2px 1px rgba(0,0,0,.3)); }
@@ -108,7 +145,7 @@
   .lb img { display:block; max-width:92vw; max-height:90vh; }
   .lb-hint { position:fixed; bottom:14px; left:0; right:0; text-align:center; color:#fff; font-size:13px; opacity:.85; }
   /* edit panel */
-  .panel { grid-column:1 / -1; background:#fff; border:1px solid var(--bd); border-radius:var(--radius); padding:12px; margin:0 10px 10px; }
+  .panel { grid-column:1 / -1; background:var(--card); border:1px solid var(--bd); border-radius:var(--app-radius); padding:12px; margin:0 10px 10px; }
   .panel.hidden { display:none; }
   .panel .head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
   .panel .head .left { display:flex; align-items:center; gap:10px; }
@@ -118,47 +155,35 @@
   .preview { width:100%; height:150px; border-radius:8px; background:var(--infobg); display:flex; align-items:center; justify-content:center; overflow:hidden; }
   .preview img { max-width:100%; max-height:100%; cursor:zoom-in; }
   .pvhint { font-size:11px; color:var(--hint); text-align:center; margin:4px 0 0; }
-  .rotbtn { margin-top:4px; width:100%; padding:7px; font-size:12px; font-family:inherit; font-weight:500; border:1px solid var(--bd2); border-radius:16px; background:#fff; color:var(--md-primary); cursor:pointer; transition:background .15s ease; }
-  .rotbtn:hover { background:rgba(26,115,232,.08); }
+  .rotbtn { margin-top:4px; width:100%; padding:7px; font-size:12px; font-family:inherit; font-weight:500; border:1px solid var(--bd2); border-radius:16px; background:var(--card); color:var(--accent); cursor:pointer; transition:background .15s ease; }
+  .rotbtn:hover { background:var(--accent-container); }
   .fields { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .fld label { font-size:11px; color:var(--hint); display:block; margin-bottom:2px; }
-  .fld input { width:100%; padding:6px 8px; border:1px solid var(--bd2); border-radius:6px; font-size:12px; font-family:inherit; }
+  .fld input { width:100%; padding:6px 8px; border:1px solid var(--bd2); border-radius:6px; font-size:12px; font-family:inherit; background:var(--card); color:var(--ink); }
   .fld input.changed { border-color:var(--danger); background:var(--dangerbg); }
   .tags { display:flex; flex-wrap:wrap; gap:6px; grid-column:1/-1; }
-  .tag { font-size:11px; background:#f0efe9; border-radius:6px; padding:4px 8px; color:#444; }
+  .tag { font-size:11px; background:var(--code-bg); border-radius:6px; padding:4px 8px; color:var(--ink); }
   .minimap { height:200px; border:1px solid var(--bd); border-radius:8px; }
   .mmhint { font-size:11px; color:var(--hint); margin:4px 0 0; }
-  .savebtn { width:100%; margin-top:8px; height:36px; border:none; border-radius:18px; background:var(--md-primary); color:#fff; cursor:pointer; font-family:inherit; font-size:13px; font-weight:500; transition:background .15s ease, box-shadow .15s ease; }
-  .savebtn:hover { background:var(--md-primary-hover); box-shadow:var(--md-shadow-1); }
-  .savebtn.dirty { background:var(--danger); color:#fff; }
+  .savebtn { width:100%; margin-top:8px; height:36px; border:none; border-radius:18px; background:var(--accent); color:var(--accent-ink); cursor:pointer; font-family:inherit; font-size:13px; font-weight:500; transition:background .15s ease, box-shadow .15s ease; }
+  .savebtn:hover { background:var(--accent-hover); box-shadow:var(--md-shadow-1); }
+  .savebtn.dirty { background:var(--danger); color:var(--card); }
   .empty { color:var(--hint); font-size:12px; text-align:center; padding:14px; }
   /* unsaved dialog */
   .dlg { position:fixed; inset:0; background:rgba(0,0,0,.4); display:flex; align-items:center; justify-content:center; z-index:9999; }
   .dlg.hidden { display:none; }
-  .dlg-box { background:#fff; border-radius:10px; padding:18px 20px; max-width:340px; }
+  .dlg-box { background:var(--card); color:var(--ink); border-radius:10px; padding:18px 20px; max-width:340px; margin:0 12px; }
   .dlg-box p { margin:0 0 14px; font-size:14px; }
   .dlg-btns { display:flex; gap:8px; }
-  .dlg-btns button { flex:1; padding:8px; border-radius:6px; font-size:13px; cursor:pointer; border:1px solid var(--bd2); background:#fff; }
-  #dlgSave { background:var(--info); border-color:var(--info); color:#fff; }
-  #dlgDiscard { color:var(--danger); border-color:#e0b4b4; }
+  .dlg-btns button { flex:1; padding:8px; border-radius:6px; font-size:13px; font-family:inherit; cursor:pointer; border:1px solid var(--bd2); background:var(--card); color:var(--ink); }
+  #dlgSave { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+  #dlgDiscard { color:var(--danger); border-color:var(--danger); }
 
-  /* ── Mobile ─────────────────────────────────────────────────────── */
+  /* ── Mobile (app bar wrapping / icon-only actions / visit chip: shared CSS) ── */
   @media (max-width: 768px) {
-    /* App bar: icon-only actions so the title keeps its room */
-    .app-bar { height:56px; padding:0 8px 0 12px; gap:8px; }
-    .app-bar-title { font-size:15px; }
-    .app-bar-logo { width:26px; height:26px; }
-    .app-bar-actions { gap:0; }
-    .md-btn { font-size:0; gap:0; padding:0; width:44px; height:44px; justify-content:center; }
-    .md-btn svg { width:22px; height:22px; }
-    .visit-chip { display:none; }
-
-    /* Single column: sidebar above, map below */
     .wrap { grid-template-columns:1fr; gap:8px; padding:8px; }
     #map { height:52vh; min-height:300px; }
     .list { max-height:34vh; }
-
-    /* Touch targets */
     .row { padding:8px 4px; gap:9px; }
     .thumb { width:44px; height:44px; }
     .row .name { font-size:13px; }
@@ -168,8 +193,6 @@
     button.btn { height:44px; font-size:14px; }
     .drop { padding:18px 12px; }
     .drop .t { font-size:15px; }
-
-    /* Edit panel: stack the three columns */
     .pgrid { grid-template-columns:1fr; gap:12px; }
     .preview { height:200px; }
     .fields { grid-template-columns:1fr 1fr; }
@@ -177,34 +200,46 @@
     .minimap { height:220px; }
     .savebtn { height:44px; font-size:14px; }
     .rotbtn { padding:11px; font-size:13px; }
+    .dlg-btns button { min-height:44px; }
+    #placing-cancel { padding:10px 14px; }
   }
 </style>
 </head>
 <body>
+<noscript><p style="padding:16px">這個工具需要 JavaScript 才能運作。This tool requires JavaScript.</p></noscript>
+
 <header class="app-bar">
   <div class="app-bar-brand">
-    <img class="app-bar-logo" src="logo.png" alt="">
-    <h1 class="app-bar-title">Mappin：照片地圖標記工具</h1>
+    <img class="app-bar-logo" src="logo.png" alt="Mappin logo" width="32" height="32">
+    <h1 class="app-bar-title" data-i18n-zh="Mappin：照片地圖標記工具" data-i18n-en="Mappin: Photo Map Marker">Mappin：照片地圖標記工具</h1>
   </div>
   <nav class="app-bar-actions">
     <a class="md-btn" href="https://win-hs.github.io/portfolio/field-box/">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg>
-      返回 Field-Box 首頁
+      <span data-i18n-zh="返回 Field-Box 首頁" data-i18n-en="Back to Field-Box">返回 Field-Box 首頁</span>
     </a>
     <button type="button" class="md-btn fb-contact-open" data-tool="Mappin">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
-      回報問題
+      <span data-i18n-zh="回報問題" data-i18n-en="Report a problem">回報問題</span>
     </button>
-    <span class="visit-chip">總造訪次數<b id="visits">00000000</b></span>
+    <span class="visit-chip"><span data-i18n-zh="造訪" data-i18n-en="Visits">造訪</span><b id="visits">—</b><span data-i18n-zh="次" data-i18n-en="">次</span></span>
+    <span class="fb-theme" role="group" aria-label="Theme">
+      <button type="button" data-fb-theme="light" aria-label="日間模式"></button>
+      <button type="button" data-fb-theme="dark" aria-label="夜間模式"></button>
+    </span>
+    <span class="fb-lang" role="group" aria-label="Language">
+      <button type="button" data-fb-lang="zh">中文</button>
+      <button type="button" data-fb-lang="en">EN</button>
+    </span>
   </nav>
 </header>
 
 <div class="wrap">
   <div class="sidebar">
-    <label class="drop" id="drop">
+    <label class="drop" id="drop" tabindex="0" role="button" data-i18n-title-zh="上傳照片（JPG / JPEG，可複選）" data-i18n-title-en="Upload photos (JPG / JPEG, multiple allowed)" title="上傳照片（JPG / JPEG，可複選）">
       <div style="font-size:22px">⬆</div>
-      <div class="t">照片上傳</div>
-      <small>支援格式 JPG / JPEG · 可複選</small>
+      <div class="t" data-i18n-zh="照片上傳" data-i18n-en="Upload photos">照片上傳</div>
+      <small data-i18n-zh="支援格式 JPG / JPEG · 可複選" data-i18n-en="JPG / JPEG only · multiple files OK">支援格式 JPG / JPEG · 可複選</small>
       <!-- image/* not image/jpeg: Android pickers (Google Photos) often show
            nothing at all under a strict MIME filter. Real filtering is done by
            sniffing the file's magic bytes in handleFiles(). -->
@@ -213,21 +248,21 @@
     <div id="load-note" hidden></div>
 
     <div class="selrow">
-      <button id="selAll">全選</button>
-      <button id="selNone">全取消</button>
+      <button type="button" id="selAll" data-i18n-zh="全選" data-i18n-en="Select all">全選</button>
+      <button type="button" id="selNone" data-i18n-zh="全取消" data-i18n-en="Select none">全取消</button>
     </div>
 
-    <div class="list" id="list"><div class="empty">尚無照片</div></div>
+    <div class="list" id="list"><div class="empty" data-i18n-zh="尚無照片" data-i18n-en="No photos yet">尚無照片</div></div>
 
-    <button class="btn" id="pack" disabled>📦 打包下載 (0)</button>
-    <button class="btn" id="csv" disabled>📄 匯出 CSV</button>
-    <button class="btn danger" id="removeSel" disabled>🗑 移除選擇照片</button>
+    <button type="button" class="btn" id="pack" disabled>📦 打包下載 (0)</button>
+    <button type="button" class="btn" id="csv" disabled data-i18n-zh="📄 匯出 CSV" data-i18n-en="📄 Export CSV">📄 匯出 CSV</button>
+    <button type="button" class="btn danger" id="removeSel" disabled data-i18n-zh="🗑 移除選擇照片" data-i18n-en="🗑 Remove selected">🗑 移除選擇照片</button>
   </div>
 
   <div class="map-shell">
     <div id="placing-bar" hidden>
       <span id="placing-text"></span>
-      <button id="placing-cancel">取消</button>
+      <button type="button" id="placing-cancel" data-i18n-zh="取消" data-i18n-en="Cancel">取消</button>
     </div>
     <div id="map"></div>
   </div>
@@ -235,30 +270,30 @@
   <div class="panel hidden" id="panel">
     <div class="head">
       <div class="left">
-        <span class="lbl">✎ 編輯照片</span>
-        <span id="dirtyFlag">● 有未儲存變更</span>
+        <span class="lbl" data-i18n-zh="✎ 編輯照片" data-i18n-en="✎ Edit photo">✎ 編輯照片</span>
+        <span id="dirtyFlag" data-i18n-zh="● 有未儲存變更" data-i18n-en="● Unsaved changes">● 有未儲存變更</span>
       </div>
-      <button class="x" id="closePanel">✕</button>
+      <button type="button" class="x" id="closePanel" title="關閉編輯面板" data-i18n-title-zh="關閉編輯面板" data-i18n-title-en="Close edit panel" aria-label="Close">✕</button>
     </div>
     <div class="pgrid">
       <div>
         <div class="preview"><img id="pvImg" alt=""></div>
-        <p class="pvhint">🔍 點圖放大檢視</p>
-        <button class="rotbtn" id="rotate">↻ 旋轉 90°</button>
+        <p class="pvhint" data-i18n-zh="🔍 點圖放大檢視" data-i18n-en="🔍 Click image to enlarge">🔍 點圖放大檢視</p>
+        <button type="button" class="rotbtn" id="rotate" data-i18n-zh="↻ 旋轉 90°" data-i18n-en="↻ Rotate 90°">↻ 旋轉 90°</button>
       </div>
       <div class="fields">
-        <div class="fld" style="grid-column:1/-1"><label>檔名</label><input id="fName"></div>
-        <div class="fld" style="grid-column:1/-1"><label>拍攝日期時間</label><input id="fDate" type="datetime-local" step="1"></div>
-        <div class="fld"><label>緯度</label><input id="fLat" type="number" step="any"></div>
-        <div class="fld"><label>經度</label><input id="fLng" type="number" step="any"></div>
-        <div class="fld"><label>海拔 (m)</label><input id="fAlt" type="number" step="any"></div>
+        <div class="fld" style="grid-column:1/-1"><label for="fName" data-i18n-zh="檔名" data-i18n-en="File name">檔名</label><input id="fName"></div>
+        <div class="fld" style="grid-column:1/-1"><label for="fDate" data-i18n-zh="拍攝日期時間" data-i18n-en="Date &amp; time taken">拍攝日期時間</label><input id="fDate" type="datetime-local" step="1"></div>
+        <div class="fld"><label for="fLat" data-i18n-zh="緯度" data-i18n-en="Latitude">緯度</label><input id="fLat" type="number" step="any" inputmode="decimal"></div>
+        <div class="fld"><label for="fLng" data-i18n-zh="經度" data-i18n-en="Longitude">經度</label><input id="fLng" type="number" step="any" inputmode="decimal"></div>
+        <div class="fld"><label for="fAlt" data-i18n-zh="海拔 (m)" data-i18n-en="Altitude (m)">海拔 (m)</label><input id="fAlt" type="number" step="any" inputmode="decimal"></div>
         <div></div>
         <div class="tags" id="tags"></div>
       </div>
       <div>
         <div class="minimap" id="minimap"></div>
-        <p class="mmhint">在小地圖上點一下即可修改座標，儲存後大地圖標記會同步移動。</p>
-        <button class="savebtn" id="save">儲存</button>
+        <p class="mmhint" data-i18n-zh="在小地圖上點一下即可修改座標，儲存後大地圖標記會同步移動。" data-i18n-en="Click the mini map to change the coordinates; the main map marker moves when you save.">在小地圖上點一下即可修改座標，儲存後大地圖標記會同步移動。</p>
+        <button type="button" class="savebtn" id="save" data-i18n-zh="儲存" data-i18n-en="Save">儲存</button>
       </div>
     </div>
   </div>
@@ -266,16 +301,16 @@
 
 <div class="lb hidden" id="lightbox">
   <img id="lbImg" alt="">
-  <div class="lb-hint">點任意處或按 Esc 關閉</div>
+  <div class="lb-hint" data-i18n-zh="點任意處或按 Esc 關閉" data-i18n-en="Click anywhere or press Esc to close">點任意處或按 Esc 關閉</div>
 </div>
 
 <div class="dlg hidden" id="dlg">
   <div class="dlg-box">
-    <p>這張照片有未儲存的變更，要如何處理？</p>
+    <p data-i18n-zh="這張照片有未儲存的變更，要如何處理？" data-i18n-en="This photo has unsaved changes. What would you like to do?">這張照片有未儲存的變更，要如何處理？</p>
     <div class="dlg-btns">
-      <button id="dlgSave">儲存</button>
-      <button id="dlgDiscard">放棄變更</button>
-      <button id="dlgCancel">取消</button>
+      <button type="button" id="dlgSave" data-i18n-zh="儲存" data-i18n-en="Save">儲存</button>
+      <button type="button" id="dlgDiscard" data-i18n-zh="放棄變更" data-i18n-en="Discard changes">放棄變更</button>
+      <button type="button" id="dlgCancel" data-i18n-zh="取消" data-i18n-en="Cancel">取消</button>
     </div>
   </div>
 </div>
@@ -287,17 +322,18 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 const photos = [];
+const T = (zh, en) => (window.FieldBoxUI ? window.FieldBoxUI.t(zh, en) : zh);
 let uid = 0, dirty = false, selId = null, oriChanged = false, origVals = {};
 // id of the photo waiting to be placed by tapping the map (null = not placing)
 let placingId = null;
 
-// ===== visit counter (total page views, fresh key, 8-digit) =====
+// ===== visit counter (same source as before; thousands separator, no zero-padding) =====
 const COUNTER_URL = 'https://abacus.jasoncameron.dev/hit/mappin-awen-9/live-visits';
 (async () => {
   try {
     const r = await fetch(COUNTER_URL);
     const j = await r.json();
-    document.getElementById('visits').textContent = String(Number(j.value)).padStart(8, '0');
+    document.getElementById('visits').textContent = Number(j.value).toLocaleString('en-US');
   } catch (_) { document.getElementById('visits').textContent = '—'; }
 })();
 
@@ -307,7 +343,16 @@ const baseOSM = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
 const baseSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles © Esri' });
 const baseTopo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '© OpenTopoMap (CC-BY-SA)' });
 baseOSM.addTo(map);
-L.control.layers({ '標準地圖': baseOSM, '衛星空照': baseSat, '地形圖': baseTopo }).addTo(map);
+let layerCtl = null;
+function refreshLayerControl() {
+  if (layerCtl) map.removeControl(layerCtl);
+  layerCtl = L.control.layers({
+    [T('標準地圖', 'Standard')]: baseOSM,
+    [T('衛星空照', 'Satellite')]: baseSat,
+    [T('地形圖', 'Topographic')]: baseTopo
+  }).addTo(map);
+}
+refreshLayerControl();
 
 const cluster = L.markerClusterGroup({ maxClusterRadius: 45, showCoverageOnHover: false, spiderfyOnMaxZoom: true });
 map.addLayer(cluster);
@@ -317,9 +362,12 @@ map.addLayer(cluster);
 const placingBar = document.getElementById('placing-bar');
 const placingText = document.getElementById('placing-text');
 
+function updatePlacingText(p) {
+  placingText.textContent = T(`點地圖選擇「${p.name}」的位置`, `Click the map to place “${p.name}”`);
+}
 function startPlacing(p) {
   placingId = p.id;
-  placingText.textContent = `點地圖選擇「${p.name}」的位置`;
+  updatePlacingText(p);
   placingBar.hidden = false;
   map.getContainer().style.cursor = 'crosshair';
 }
@@ -356,10 +404,16 @@ map.on('click', async e => {
 });
 
 // fit-all-photos control
+let fitBtn = null;
+function refreshFitBtn() {
+  if (!fitBtn) return;
+  fitBtn.textContent = T('🔍 顯示全部照片', '🔍 Show all photos');
+  fitBtn.title = T('縮放到所有照片', 'Zoom to fit all photos');
+}
 const FitCtl = L.Control.extend({
   onAdd() {
     const b = L.DomUtil.create('button', 'fit-btn');
-    b.innerHTML = '🔍 顯示全部照片'; b.title = '縮放到所有照片';
+    fitBtn = b; refreshFitBtn();
     L.DomEvent.on(b, 'click', L.DomEvent.stop).on(b, 'click', fitAll);
     return b;
   }
@@ -413,6 +467,9 @@ fileInput.addEventListener('change', async e => {
 ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('drag'); }));
 ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('drag'); }));
 drop.addEventListener('drop', e => handleFiles(e.dataTransfer.files));
+drop.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+});
 
 // Identify a file by its magic bytes. Android pickers (Google Photos on Pixel)
 // often hand back a name with no extension and a blank or generic MIME type,
@@ -434,24 +491,24 @@ async function sniffType(file) {
         fr.readAsArrayBuffer(file.slice(0, 12));
       });
     } catch (e) {
-      return { kind: 'unreadable', why: `讀不到檔頭：${abErr || (e && e.message) || e}` };
+      return { kind: 'unreadable', whyZh: `讀不到檔頭：${abErr || (e && e.message) || e}`, whyEn: `Could not read file header: ${abErr || (e && e.message) || e}` };
     }
   }
-  if (b.length < 12) return { kind: 'unreadable', why: `檔頭只讀到 ${b.length} 個位元組` };
-  if (b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) return { kind: 'jpeg', why: '' };
+  if (b.length < 12) return { kind: 'unreadable', whyZh: `檔頭只讀到 ${b.length} 個位元組`, whyEn: `Only ${b.length} header bytes could be read` };
+  if (b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) return { kind: 'jpeg', whyZh: '', whyEn: '' };
   if (String.fromCharCode(b[4], b[5], b[6], b[7]) === 'ftyp') {
     // Apple stamps HEIC with heic/heix/heim/heis and hevc/hevx/hevm/hevs;
     // matching only /hei/ let the hev* half fall through as "not an image".
     const brand = String.fromCharCode(b[8], b[9], b[10], b[11]).toLowerCase();
-    if (/hei|hev|mif1|msf1/.test(brand)) return { kind: 'heic', why: '' };
-    if (/avif|avis/.test(brand)) return { kind: 'avif', why: '' };
-    return { kind: 'other', why: `ISO-BMFF 品牌 ${brand}` };
+    if (/hei|hev|mif1|msf1/.test(brand)) return { kind: 'heic', whyZh: '', whyEn: '' };
+    if (/avif|avis/.test(brand)) return { kind: 'avif', whyZh: '', whyEn: '' };
+    return { kind: 'other', whyZh: `ISO-BMFF 品牌 ${brand}`, whyEn: `ISO-BMFF brand ${brand}` };
   }
-  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) return { kind: 'png', why: '' };
-  if (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46) return { kind: 'webp', why: '' };
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) return { kind: 'png', whyZh: '', whyEn: '' };
+  if (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46) return { kind: 'webp', whyZh: '', whyEn: '' };
   const hex = Array.from(b).map(n => ('0' + n.toString(16).toUpperCase()).slice(-2)).join(' ');
   const asc = Array.from(b).map(n => (n >= 32 && n < 127) ? String.fromCharCode(n) : '.').join('');
-  return { kind: 'other', why: `檔頭 ${hex}（${asc}）` };
+  return { kind: 'other', whyZh: `檔頭 ${hex}（${asc}）`, whyEn: `Header ${hex} (${asc})` };
 }
 
 // Can the browser actually display this file? Authoritative where a 12-byte
@@ -470,24 +527,25 @@ function canDecode(file) {
 }
 
 const noteEl = document.getElementById('load-note');
-function showNote(msg) {
-  if (!msg) { noteEl.hidden = true; return; }
-  noteEl.textContent = msg;
-  noteEl.hidden = false;
+let lastNote = null;
+function showNotePair(zh, en) {
+  lastNote = zh ? { zh, en } : null;
+  noteEl.textContent = T(zh, en);
+  noteEl.hidden = !zh;
 }
 
 async function handleFiles(fileList) {
   const arr = Array.from(fileList);
   const skipped = { heic: 0, avif: 0, png: 0, webp: 0, other: 0 };
-  const reasons = new Set();
+  const reasons = new Map();
   let added = 0, failed = 0, noGps = 0, decoded = 0;
 
   try {
     for (const file of arr) {
       // One unreadable file must not abort the whole batch.
       try {
-        const { kind, why } = await sniffType(file);
-        if (why) reasons.add(why);
+        const { kind, whyZh, whyEn } = await sniffType(file);
+        if (whyZh) reasons.set(whyZh, whyEn);
         if (kind === 'heic' || kind === 'avif' || kind === 'png' || kind === 'webp') { skipped[kind]++; continue; }
         // The header only advises. When it cannot name the format, let the
         // browser rule on the file instead of discarding a photo on a 12-byte
@@ -526,36 +584,50 @@ async function handleFiles(fileList) {
     render();
   }
 
-  // Never fail silently: say what was skipped and why.
-  const parts = [];
-  if (skipped.heic) parts.push(`${skipped.heic} 張 HEIC`);
-  if (skipped.avif) parts.push(`${skipped.avif} 張 AVIF`);
-  if (skipped.png) parts.push(`${skipped.png} 張 PNG`);
-  if (skipped.webp) parts.push(`${skipped.webp} 張 WebP`);
-  if (skipped.other) parts.push(`${skipped.other} 個非圖片檔`);
-  if (failed) parts.push(`${failed} 個讀取時出錯的檔案`);
+  // Never fail silently: say what was skipped and why (both languages,
+  // so the note can re-render when the language switch is used).
+  const partsZh = [], partsEn = [];
+  if (skipped.heic) { partsZh.push(`${skipped.heic} 張 HEIC`); partsEn.push(`${skipped.heic} HEIC`); }
+  if (skipped.avif) { partsZh.push(`${skipped.avif} 張 AVIF`); partsEn.push(`${skipped.avif} AVIF`); }
+  if (skipped.png) { partsZh.push(`${skipped.png} 張 PNG`); partsEn.push(`${skipped.png} PNG`); }
+  if (skipped.webp) { partsZh.push(`${skipped.webp} 張 WebP`); partsEn.push(`${skipped.webp} WebP`); }
+  if (skipped.other) { partsZh.push(`${skipped.other} 個非圖片檔`); partsEn.push(`${skipped.other} non-image file(s)`); }
+  if (failed) { partsZh.push(`${failed} 個讀取時出錯的檔案`); partsEn.push(`${failed} file(s) that failed to read`); }
 
-  const msgs = [];
-  if (parts.length) {
-    let m = `已略過 ${parts.join('、')}，只支援 JPG。`;
-    if (skipped.heic) m += ' 手機可到相機設定把相片格式改成 JPEG，或先轉檔。';
-    if (!added) m += ' 這次沒有任何照片被載入。';
-    msgs.push(m);
+  const msgsZh = [], msgsEn = [];
+  if (partsZh.length) {
+    let mZh = `已略過 ${partsZh.join('、')}，只支援 JPG。`;
+    let mEn = `Skipped ${partsEn.join(', ')} — only JPG is supported.`;
+    if (skipped.heic) {
+      mZh += ' 手機可到相機設定把相片格式改成 JPEG，或先轉檔。';
+      mEn += ' On your phone, set the camera format to JPEG or convert the files first.';
+    }
+    if (!added) { mZh += ' 這次沒有任何照片被載入。'; mEn += ' No photos were loaded this time.'; }
+    msgsZh.push(mZh); msgsEn.push(mEn);
   }
-  if (decoded) msgs.push(`${decoded} 張的檔頭認不出來，但瀏覽器解得開，已照常載入。`);
-  if (reasons.size) msgs.push(`原因：${[...reasons].slice(0, 3).join('；')}。`);
+  if (decoded) {
+    msgsZh.push(`${decoded} 張的檔頭認不出來，但瀏覽器解得開，已照常載入。`);
+    msgsEn.push(`${decoded} photo(s) had an unrecognised header but decoded fine and were loaded.`);
+  }
+  if (reasons.size) {
+    msgsZh.push(`原因：${[...reasons.keys()].slice(0, 3).join('；')}。`);
+    msgsEn.push(`Reason: ${[...reasons.values()].slice(0, 3).join('; ')}.`);
+  }
   // Android's photo picker strips GPS from the copy it hands to the browser.
   if (added && noGps === added) {
-    msgs.push('這批照片都沒有座標。手機從「相簿」選取時，系統可能會移除位置資訊；' +
+    msgsZh.push('這批照片都沒有座標。手機從「相簿」選取時，系統可能會移除位置資訊；' +
               '改從「檔案／我的檔案」選同一張通常就讀得到。也可以用清單上的 📍 手動點地圖定位。');
+    msgsEn.push('None of these photos has coordinates. Picking from the phone gallery can strip ' +
+              'location data; choosing the same photo via Files/My Files usually keeps it. ' +
+              'You can also place each photo by hand with the 📍 button in the list.');
   }
-  showNote(msgs.join(' '));
+  showNotePair(msgsZh.join(' '), msgsEn.join(' '));
 }
 
 // ===== markers =====
 function markerHtml(p) {
   const sel = p.id === selId ? ' sel' : '';
-  return `<div class="pin${sel}"><img class="pin-img" src="${p.url}" style="transform:rotate(${ORI_DEG[p.ori]}deg);image-orientation:none"><div class="pin-tip"></div></div>`;
+  return `<div class="pin${sel}"><img class="pin-img" alt="${esc(p.name)}" src="${p.url}" style="transform:rotate(${ORI_DEG[p.ori]}deg);image-orientation:none"><div class="pin-tip"></div></div>`;
 }
 function makeIcon(p) { return L.divIcon({ html: markerHtml(p), className: '', iconSize: [54, 64], iconAnchor: [27, 62] }); }
 function addMarker(p) {
@@ -576,20 +648,20 @@ function setSelected(id) {
 const listEl = document.getElementById('list');
 function activePid() { return panel.classList.contains('hidden') ? null : +panel.dataset.pid; }
 function render() {
-  if (!photos.length) { listEl.innerHTML = '<div class="empty">尚無照片</div>'; updateButtons(); return; }
+  if (!photos.length) { listEl.innerHTML = `<div class="empty">${T('尚無照片', 'No photos yet')}</div>`; updateButtons(); return; }
   listEl.innerHTML = '';
   const act = activePid();
   for (const p of photos) {
     const row = document.createElement('div');
     row.className = 'row' + (p.hasGPS ? '' : ' nogps') + (act === p.id ? ' active' : '');
     if (!p.hasGPS) { row.draggable = true; row.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', p.id)); }
-    const stat = p.hasGPS ? `<span>${fmtSize(p.size)}${p.date ? ' · ' + fmtDateTime(p.date) : ''}</span>` : `<span class="w">尚無座標</span>`;
+    const stat = p.hasGPS ? `<span>${fmtSize(p.size)}${p.date ? ' · ' + fmtDateTime(p.date) : ''}</span>` : `<span class="w">${T('尚無座標', 'No coordinates')}</span>`;
     row.innerHTML =
-      `<input type="checkbox" ${p.checked ? 'checked' : ''}>` +
-      `<img class="thumb" src="${p.url}" style="transform:rotate(${ORI_DEG[p.ori]}deg);image-orientation:none">` +
+      `<input type="checkbox" ${p.checked ? 'checked' : ''} aria-label="${T('選擇', 'Select')} ${esc(p.name)}">` +
+      `<img class="thumb" alt="${esc(p.name)}" src="${p.url}" style="transform:rotate(${ORI_DEG[p.ori]}deg);image-orientation:none">` +
       `<div class="name"><b>${esc(p.name)}</b>${stat}</div>` +
-      (p.hasGPS ? '' : `<button class="pinbtn" title="點地圖設定座標">📍</button>`) +
-      `<button class="x" title="移除">✕</button>`;
+      (p.hasGPS ? '' : `<button type="button" class="pinbtn" title="${T('點地圖設定座標', 'Click the map to set coordinates')}" aria-label="${T('點地圖設定座標', 'Click the map to set coordinates')}">📍</button>`) +
+      `<button type="button" class="x" title="${T('移除', 'Remove')}" aria-label="${T('移除', 'Remove')} ${esc(p.name)}">✕</button>`;
     row.querySelector('input').addEventListener('change', e => { p.checked = e.target.checked; persist(p); updateButtons(); });
     const pinBtn = row.querySelector('.pinbtn');
     if (pinBtn) pinBtn.addEventListener('click', ev => { ev.stopPropagation(); startPlacing(p); });
@@ -604,7 +676,7 @@ function render() {
 function updateButtons() {
   const n = photos.filter(p => p.checked).length;
   const pack = document.getElementById('pack');
-  pack.textContent = `📦 打包下載 (${n})`;
+  pack.textContent = T(`📦 打包下載 (${n})`, `📦 Download ZIP (${n})`);
   pack.disabled = n === 0;
   document.getElementById('csv').disabled = n === 0;
   document.getElementById('removeSel').disabled = n === 0;
@@ -627,7 +699,7 @@ function removePhoto(id) {
 document.getElementById('removeSel').addEventListener('click', () => {
   const sel = photos.filter(p => p.checked);
   if (!sel.length) return;
-  if (!confirm(`確定要移除選擇的 ${sel.length} 張照片嗎？此動作無法復原。`)) return;
+  if (!confirm(T(`確定要移除選擇的 ${sel.length} 張照片嗎？此動作無法復原。`, `Remove the ${sel.length} selected photo(s)? This cannot be undone.`))) return;
   for (const p of sel.slice()) removePhoto(p.id);
 });
 
@@ -648,7 +720,7 @@ mapEl.addEventListener('drop', e => {
 const lightbox = document.getElementById('lightbox');
 const lbImg = document.getElementById('lbImg');
 function openLightbox(p) {
-  lbImg.src = p.url;
+  lbImg.src = p.url; lbImg.alt = p.name;
   lbImg.style.transform = `rotate(${ORI_DEG[p.ori]}deg)`;
   lbImg.style.imageOrientation = 'none';
   lightbox.classList.remove('hidden');
@@ -700,7 +772,7 @@ function captureOrig(p) {
 function openPanel(p) {
   panel.classList.remove('hidden');
   const img = document.getElementById('pvImg');
-  img.src = p.url; img.style.transform = `rotate(${ORI_DEG[p.ori]}deg)`; img.style.imageOrientation = 'none';
+  img.src = p.url; img.alt = p.name; img.style.transform = `rotate(${ORI_DEG[p.ori]}deg)`; img.style.imageOrientation = 'none';
   document.getElementById('fName').value = p.name;
   document.getElementById('fDate').value = toLocalInput(p.date);
   document.getElementById('fLat').value = p.lat ?? '';
@@ -743,7 +815,7 @@ function doSave() {
   captureOrig(p); oriChanged = false; refreshFieldHighlight();
   render();
 }
-document.getElementById('save').addEventListener('click', () => { doSave(); flash(document.getElementById('save'), '已儲存 ✓'); });
+document.getElementById('save').addEventListener('click', () => { doSave(); flash(document.getElementById('save'), T('已儲存 ✓', 'Saved ✓'), () => T('儲存', 'Save')); });
 
 function buildTags(p) {
   const t = [fmtSize(p.size)];
@@ -761,7 +833,7 @@ function buildTags(p) {
 function setupMini(p) {
   if (!mini) {
     mini = L.map('minimap').setView([p.lat || 23.97, p.lng || 120.97], p.hasGPS ? 14 : 7);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(mini);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mini);
     mini.on('click', e => {
       document.getElementById('fLat').value = +e.latlng.lat.toFixed(6);
       document.getElementById('fLng').value = +e.latlng.lng.toFixed(6);
@@ -782,7 +854,7 @@ function placeMini(lat, lng) {
 document.getElementById('csv').addEventListener('click', () => {
   const sel = photos.filter(p => p.checked);
   if (!sel.length) return;
-  const rows = [['檔名', '拍攝日期時間', '緯度', '經度', '海拔']];
+  const rows = [[T('檔名', 'File name'), T('拍攝日期時間', 'Date & time taken'), T('緯度', 'Latitude'), T('經度', 'Longitude'), T('海拔', 'Altitude')]];
   for (const p of sel) rows.push([p.name, p.date ? fmtDateTime(p.date) : '', p.lat ?? '', p.lng ?? '', p.alt ?? '']);
   const csv = rows.map(r => r.map(csvCell).join(',')).join('\r\n');
   saveBlob(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }), 'mappin.csv');
@@ -794,20 +866,20 @@ document.getElementById('pack').addEventListener('click', async () => {
   const sel = photos.filter(p => p.checked);
   if (!sel.length) return;
   const btn = document.getElementById('pack');
-  btn.disabled = true; const orig = btn.textContent;
+  btn.disabled = true;
   const zip = new JSZip(), used = {};
   for (let i = 0; i < sel.length; i++) {
-    btn.textContent = `處理中 ${i + 1}/${sel.length}…`;
+    btn.textContent = T(`處理中 ${i + 1}/${sel.length}…`, `Processing ${i + 1}/${sel.length}…`);
     const blob = await buildJpeg(sel[i]);
     let nm = sel[i].name;
     if (used[nm]) nm = nm.replace(/(\.\w+)$/, `_${used[nm]}$1`);
     used[sel[i].name] = (used[sel[i].name] || 0) + 1;
     zip.file(nm, blob);
   }
-  btn.textContent = '壓縮中…';
+  btn.textContent = T('壓縮中…', 'Compressing…');
   const out = await zip.generateAsync({ type: 'blob' });
   saveBlob(out, 'mappin_photos.zip');
-  btn.textContent = orig; btn.disabled = false;
+  updateButtons();
 });
 
 async function buildJpeg(p) {
@@ -848,8 +920,20 @@ function fmtExifDate(d) { return `${d.getFullYear()}:${pad(d.getMonth()+1)}:${pa
 function toLocalInput(d) { if (!(d instanceof Date) || isNaN(d)) return ''; return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
 function readDataURL(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); }
 function saveBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
-function flash(el, msg) { const o = el.textContent; el.textContent = msg; setTimeout(() => el.textContent = o, 1200); }
+function flash(el, msg, restore) { const o = el.textContent; el.textContent = msg; setTimeout(() => el.textContent = restore ? restore() : o, 1200); }
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+// Shared Field-Box UI language switch: rebuild dynamic strings.
+document.addEventListener('fb:langchange', () => {
+  refreshLayerControl();
+  refreshFitBtn();
+  if (placingId != null) {
+    const p = photos.find(x => x.id === placingId);
+    if (p) updatePlacingText(p);
+  }
+  if (lastNote) noteEl.textContent = T(lastNote.zh, lastNote.en);
+  render();
+});
 
 // ===== restore on load =====
 openDB().then(d => {
@@ -868,6 +952,6 @@ openDB().then(d => {
   };
 }).catch(() => {});
 </script>
-<script src="https://win-hs.github.io/portfolio/assets/js/contact-drawer.js" defer></script>
+<script src="https://win-hs.github.io/portfolio/assets/js/contact-drawer.js?v=2" defer></script>
 </body>
 </html>
